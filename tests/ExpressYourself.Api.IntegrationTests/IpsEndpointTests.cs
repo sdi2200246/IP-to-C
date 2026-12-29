@@ -29,6 +29,17 @@ public class IpsEndpointTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Get_EveryRequest_GetsItsOwnCorrelationId()
+    {
+        var first = await _client.GetAsync("/api/ips/8.8.8.8");
+        var second = await _client.GetAsync("/api/ips/8.8.8.8");
+
+        var firstId = Guid.Parse(first.Headers.GetValues("X-Correlation-ID").Single());
+        var secondId = Guid.Parse(second.Headers.GetValues("X-Correlation-ID").Single());
+        Assert.NotEqual(firstId, secondId);
+    }
+
+    [Fact]
     public async Task Get_UnknownIp_Returns404()
     {
         var res = await _client.GetAsync("/api/ips/10.0.0.1");

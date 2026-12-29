@@ -14,6 +14,7 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         }
         catch (InvalidIpAddressException ex)
         {
+            logger.LogWarning("Rejected request: {Reason}", ex.Message);
             await WriteAsync(context, StatusCodes.Status400BadRequest, ex.ErrorCode.ToString());
         }
         catch (Ip2cContractException ex)
@@ -23,8 +24,9 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         }
         catch (FluentValidation.ValidationException ex)
         {
-            await WriteAsync(context, StatusCodes.Status400BadRequest,
-            string.Join("; ", ex.Errors.Select(e => e.ErrorMessage)));
+            var reason = string.Join("; ", ex.Errors.Select(e => e.ErrorMessage));
+            logger.LogWarning("Rejected request: {Reason}", reason);
+            await WriteAsync(context, StatusCodes.Status400BadRequest, reason);
         }
         catch (Exception ex)
         {

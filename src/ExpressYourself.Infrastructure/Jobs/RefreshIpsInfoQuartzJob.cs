@@ -20,6 +20,10 @@ public class RefreshIpsInfoQuartzJob : IJob
 
     public async Task Execute(IJobExecutionContext context)
     {
+        // The job has no HTTP request, so it opens its own scope: one id per run.
+        using var scope = _logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = Guid.NewGuid() });
+        _logger.LogWarning("Job {JobKey} started", context.JobDetail.Key.ToString());
+
         try
         {
             await _useCase.ExecuteAsync(context.CancellationToken);

@@ -5,6 +5,7 @@ using ExpressYourself.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
+using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,7 +28,9 @@ builder.Host.ConfigureContainer<ContainerBuilder>(
     });
 
 
-builder.Logging.AddSimpleConsole(o => o.TimestampFormat = "HH:mm:ss.fff ");
+// NLog is the only log output; its rules are in nlog.config.
+builder.Logging.ClearProviders();
+builder.Host.UseNLog();
 
 var app = builder.Build();
 
@@ -38,6 +41,8 @@ if (app.Environment.IsDevelopment())
         opt.SwaggerEndpoint("/openapi/v1.json", "ExpressYourself API"));
 }
 
+// First in the pipeline, so error logs from the exception handler are inside its scope.
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();    
 
 app.MapControllers();                                 
