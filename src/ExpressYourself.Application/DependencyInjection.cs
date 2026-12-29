@@ -17,8 +17,7 @@ public static class DependencyInjection
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
-            cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));      // 1ο: logs τα πάντα
-            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));   // 2ο: κόβει bad input
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));   // κόβει bad input
         });
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);

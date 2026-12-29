@@ -1,6 +1,7 @@
 ﻿using ExpressYourself.Application.Abstractions;
 using ExpressYourself.Application.Dtos;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using ExpressYourself.Domain.Entities;
 using ExpressYourself.Domain.Values;
 
@@ -14,19 +15,22 @@ public sealed class LookupIpQueryHandler : IRequestHandler<LookupIpQuery, IpInfo
     private readonly IIpWriter _ipWriter;
     private readonly ICountryReader _countryReader;
     private readonly ICountryWriter _countryWriter;
+    private readonly ILogger<LookupIpQueryHandler> _logger;
 
     public LookupIpQueryHandler(
         IIpSource ipSource,
         IIpWriter ipWriter,
         IIpReader ipReader,
         ICountryReader countryReader,
-        ICountryWriter countryWriter)
+        ICountryWriter countryWriter,
+        ILogger<LookupIpQueryHandler> logger)
     {
         _ipSource = ipSource;
         _ipWriter = ipWriter;
         _ipReader = ipReader;
         _countryReader = countryReader;
         _countryWriter = countryWriter;
+        _logger = logger;
     }
 
     public async Task<IpInfoDto> Handle(LookupIpQuery query, CancellationToken ct)
@@ -42,11 +46,13 @@ public sealed class LookupIpQueryHandler : IRequestHandler<LookupIpQuery, IpInfo
             return ToDto(ipQuery, storedCountry);
         }
 
+        _logger.LogWarning("{Address} is not in the database, asking ip2c", ipQuery);
         var resolvedIp = await _ipSource.LookupAsync(ipQuery, ct);
 
         if (resolvedIp.TwoLetterCode is null)
         {
             // Saved without a country; the refresh job fills it in once ip2c knows it.
+            _logger.LogWarning("ip2c has no country for {Address}, saving it without one", ipQuery);
             await _ipWriter.AddAsync(Ip.Create(ipQuery, null), ct);
             return resolvedIp;
         }

@@ -3,6 +3,7 @@ using ExpressYourself.Application.Dtos;
 using ExpressYourself.Application.Queries;
 using ExpressYourself.Domain.Entities;
 using ExpressYourself.Domain.Values;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace ExpressYourself.Application.UnitTests;
@@ -17,7 +18,8 @@ public class LookupIpQueryHandlerTests
 
     private LookupIpQueryHandler Sut() =>
         new(_ipSource.Object, _ipWriter.Object, _ipReader.Object,
-            _countryReader.Object, _countryWriter.Object);
+            _countryReader.Object, _countryWriter.Object,
+            NullLogger<LookupIpQueryHandler>.Instance);
 
     [Fact]
     public async Task DbHit_ReturnsFromDb_SkipsIp2cAndPersist()
