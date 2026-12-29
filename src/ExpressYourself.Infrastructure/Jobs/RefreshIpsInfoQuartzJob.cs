@@ -1,0 +1,37 @@
+using Microsoft.Extensions.Logging;
+using Quartz;
+using ExpressYourself.Application.Abstractions;
+
+namespace ExpressYourself.Infrastructure.Jobs;
+
+[DisallowConcurrentExecution]
+public class RefreshIpsInfoQuartzJob : IJob
+{
+    private readonly IRefreshIpsInfoUseCase _useCase;
+    private readonly ILogger<RefreshIpsInfoQuartzJob> _logger;
+
+    public RefreshIpsInfoQuartzJob(
+        IRefreshIpsInfoUseCase useCase, 
+        ILogger<RefreshIpsInfoQuartzJob> logger)
+    {
+        _useCase = useCase;
+        _logger = logger;
+    }
+
+    public async Task Execute(IJobExecutionContext context)
+    {
+        try
+        {
+            await _useCase.ExecuteAsync(context.CancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Job {JobKey} failed during execution.", context.JobDetail.Key);
+            var jobException = new JobExecutionException(ex)
+            {
+                RefireImmediately = false 
+            };
+            throw jobException;
+        }
+    }
+}

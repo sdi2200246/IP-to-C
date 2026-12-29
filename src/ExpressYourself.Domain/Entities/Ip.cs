@@ -13,25 +13,25 @@ namespace ExpressYourself.Domain.Entities
         public DateTime LastUpdatedAt { get; private set; }
         private Ip(){ } //F Core requires this for materialization  do not remove, do not add logic
 
-        private Ip(string address, CountryTwoLetterCode? countrytwolettercode, DateTime lastupdatedat)
+        private Ip(string address, CountryTwoLetterCode? countryTwoLetterCode, DateTime lastUpdatedAt)
         {
             Address = address;
-            CountryTwoLetterCode = countrytwolettercode;
-            LastUpdatedAt = lastupdatedat;
+            CountryTwoLetterCode = countryTwoLetterCode;
+            LastUpdatedAt = lastUpdatedAt;
         }
 
-        public static Ip CreateNewIp(string address, CountryTwoLetterCode? countrytwolettercode)
+        public static Ip Create(string address, CountryTwoLetterCode? countryTwoLetterCode)
         {
 
             if (!IsValidIpv4Address(address))
                 throw new InvalidIpAddressException(address);
 
-            return new Ip(address, countrytwolettercode, DateTime.UtcNow);
+            return new Ip(address, countryTwoLetterCode, DateTime.UtcNow);
         }
 
-        public void Update(CountryTwoLetterCode? countrytwolettercode)
+        public void Update(CountryTwoLetterCode? countryTwoLetterCode)
         {
-            CountryTwoLetterCode = countrytwolettercode;
+            CountryTwoLetterCode = countryTwoLetterCode;
             LastUpdatedAt = DateTime.UtcNow;
         }
 

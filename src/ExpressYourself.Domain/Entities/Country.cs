@@ -10,23 +10,24 @@ public class Country
 
     private Country(){ } //ef core DONT DELETE IT AND DONT CHANGE IT ! 
 
-    private Country(CountryTwoLetterCode twolettercode,  CountryThreeLetterCode threelettercode, string countryname) // constructor
+    private Country(CountryTwoLetterCode twoLetterCode,  CountryThreeLetterCode threeLetterCode, string countryName) // constructor
     {
-        TwoLetterCode = twolettercode;
-        ThreeLetterCode = threelettercode;
-        CountryName = countryname;
+        TwoLetterCode = twoLetterCode;
+        ThreeLetterCode = threeLetterCode;
+        CountryName = countryName;
     }
 
-    public static Country CreateNewCountry(string twolettercode, string threelettercode, string countryname)
+    public static Country Create(string twoLetterCode, string threeLetterCode, string countryName)
     {
-        if (string.IsNullOrWhiteSpace(countryname))
-            throw new  InvalidCountryNameException(countryname);
+        if (string.IsNullOrWhiteSpace(countryName))
+        {
+            throw new InvalidCountryNameException(countryName);
+        }
 
-        var twoLetterCode = CountryTwoLetterCode.Create(twolettercode);
-        var threeLetterCode = CountryThreeLetterCode.Create(threelettercode);
-
-        string countryName = countryname.Trim().ToUpperInvariant();
-        return new Country(twoLetterCode, threeLetterCode ,countryName);
-    }
+        return new Country(
+            CountryTwoLetterCode.Create(twoLetterCode),
+            CountryThreeLetterCode.Create(threeLetterCode),
+            countryName.Trim().ToUpperInvariant());
+}
 
 }

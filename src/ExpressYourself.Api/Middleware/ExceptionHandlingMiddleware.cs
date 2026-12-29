@@ -14,28 +14,28 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         }
         catch (InvalidIpAddressException ex)
         {
-            await Write(context, StatusCodes.Status400BadRequest, ex.ErrorCode.ToString());
+            await WriteAsync(context, StatusCodes.Status400BadRequest, ex.ErrorCode.ToString());
         }
         catch (Ip2cContractException ex)
         {
             logger.LogWarning("ip2c contract violation for {Address}: {Body}", ex.Address, ex.ResponseBody);
-            await Write(context, StatusCodes.Status502BadGateway, "The IP information provider returned an unexpected response.");
+            await WriteAsync(context, StatusCodes.Status502BadGateway, "The IP information provider returned an unexpected response.");
         }
         catch (FluentValidation.ValidationException ex)
         {
-            await Write(context, StatusCodes.Status400BadRequest,
+            await WriteAsync(context, StatusCodes.Status400BadRequest,
             string.Join("; ", ex.Errors.Select(e => e.ErrorMessage)));
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Unhandled exception");
           
-            await Write(context, StatusCodes.Status500InternalServerError, ex.ToString());
+            await WriteAsync(context, StatusCodes.Status500InternalServerError, ex.ToString());
         }
        
     }
 
-    private static Task Write(HttpContext context, int status, string message)
+    private static Task WriteAsync(HttpContext context, int status, string message)
     {
         context.Response.StatusCode = status;
         return context.Response.WriteAsJsonAsync(new { error = message });

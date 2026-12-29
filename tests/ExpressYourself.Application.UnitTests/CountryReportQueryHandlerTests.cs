@@ -7,25 +7,25 @@ namespace ExpressYourself.Application.UnitTests;
 
 public class CountryReportQueryHandlerTests
 {
-    private readonly Mock<IIpReportRepository> _repo = new();
-    private CountryReportQueryHandler Sut() => new(_repo.Object);
+    private readonly Mock<ICountryReportReader> _reportReader = new();
+    private CountryReportQueryHandler Sut() => new(_reportReader.Object);
 
     [Fact]
     public async Task NullCodes_PassesNull_ToRepository()
     {
-        _repo.Setup(r => r.GetCountryReportAsync(null, It.IsAny<CancellationToken>()))
+        _reportReader.Setup(r => r.GetAsync(null, It.IsAny<CancellationToken>()))
              .ReturnsAsync(new List<CountryInfoDto>());
 
         await Sut().Handle(new CountryReportQuery(null), CancellationToken.None);
 
-        _repo.Verify(r => r.GetCountryReportAsync(null, It.IsAny<CancellationToken>()), Times.Once);
+        _reportReader.Verify(r => r.GetAsync(null, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task DirtyCodes_AreNormalized_BeforeRepository()
     {
         IReadOnlyCollection<string>? captured = null;
-        _repo.Setup(r => r.GetCountryReportAsync(It.IsAny<IReadOnlyCollection<string>?>(), It.IsAny<CancellationToken>()))
+        _reportReader.Setup(r => r.GetAsync(It.IsAny<IReadOnlyCollection<string>?>(), It.IsAny<CancellationToken>()))
              .Callback<IReadOnlyCollection<string>?, CancellationToken>((c, _) => captured = c)
              .ReturnsAsync(new List<CountryInfoDto>());
 
