@@ -1,4 +1,4 @@
-﻿using ExpressYourself.Infrastructure.GateWayIp2c;
+﻿using ExpressYourself.Infrastructure.Ip2c;
 using System.Net;
 
 namespace ExpressYourself.Infrastructure.UnitTests.GateWayIp2c

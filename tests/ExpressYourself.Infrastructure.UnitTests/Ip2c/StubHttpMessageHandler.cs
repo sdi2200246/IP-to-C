@@ -14,7 +14,7 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
         => new(_ => new HttpResponseMessage(status) { Content = new StringContent(body) });
 
     protected override Task<HttpResponseMessage> SendAsync(
-        HttpRequestMessage request, CancellationToken cancellationToken)
+        HttpRequestMessage request, CancellationToken ct)
     {
         LastRequest = request;
         return Task.FromResult(_responder(request));

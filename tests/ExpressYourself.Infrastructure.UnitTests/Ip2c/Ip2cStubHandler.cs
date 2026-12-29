@@ -1,6 +1,6 @@
 ﻿using System.Net;
 
-namespace ExpressYourself.Api.IntegrationTests;
+namespace ExpressYourself.Infrastructure.UnitTests.Ip2c;
 
 public sealed class Ip2cStubHandler : HttpMessageHandler
 {

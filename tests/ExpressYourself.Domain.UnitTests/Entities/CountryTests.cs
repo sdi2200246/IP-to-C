@@ -7,7 +7,7 @@ namespace ExpressYourself.Domain.UnitTests.Entities;
 public class CountryTests
 {
     [Fact]
-    public void CreateNewCountry_WithValidInput_SetsAllAttributes()
+    public void Create_WithValidInput_SetsAllAttributes()
     {
         // Arrange
         var expectedTwoLetterCode = "GR";
@@ -15,7 +15,7 @@ public class CountryTests
         var expectedCountryName = "GREECE";
 
         // Act
-        var country = Country.CreateNewCountry("GR", "GRC", "Greece");
+        var country = Country.Create("GR", "GRC", "Greece");
 
         // Assert
         Assert.Equal(expectedTwoLetterCode, country.TwoLetterCode.Value);
@@ -24,13 +24,13 @@ public class CountryTests
     }
 
     [Fact]
-    public void CreateNewCountry_TrimsAndUppercasesCountryName()
+    public void Create_TrimsAndUppercasesCountryName()
     {
         // Arrange
         var expectedCountryName = "GREECE";
 
         // Act
-        var country = Country.CreateNewCountry("GR", "GRC", "  greece  ");
+        var country = Country.Create("GR", "GRC", "  greece  ");
 
         // Assert
         Assert.Equal(expectedCountryName, country.CountryName);
@@ -40,30 +40,30 @@ public class CountryTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void CreateNewCountry_WithInvalidCountryName_Throws(string? countryname)
+    public void Create_WithInvalidCountryName_Throws(string? countryName)
     {
         // Arrange
-        var act = () => Country.CreateNewCountry("GR", "GRC", countryname!);
+        var act = () => Country.Create("GR", "GRC", countryName!);
 
         // Act & Assert
         Assert.Throws<InvalidCountryNameException>(act);
     }
 
     [Fact]
-    public void CreateNewCountry_WithInvalidTwoLetterCode_Throws()
+    public void Create_WithInvalidTwoLetterCode_Throws()
     {
         // Arrange
-        var act = () => Country.CreateNewCountry("gr", "GRC", "Greece");
+        var act = () => Country.Create("gr", "GRC", "Greece");
 
         // Act & Assert
         Assert.Throws<InvalidTwoLetterCodeException>(act);
     }
 
     [Fact]
-    public void CreateNewCountry_WithInvalidThreeLetterCode_Throws()
+    public void Create_WithInvalidThreeLetterCode_Throws()
     {
         // Arrange
-        var act = () => Country.CreateNewCountry("GR", "grc", "Greece");
+        var act = () => Country.Create("GR", "grc", "Greece");
 
         // Act & Assert
         Assert.Throws<InvalidThreeLetterCodeException>(act);

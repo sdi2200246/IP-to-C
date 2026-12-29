@@ -2,13 +2,13 @@
 
 namespace ExpressYourself.Domain.Exceptions.CountryExceptions
 {
-    public sealed class InvalidCountryNameException : CountryCodesExceptions
+    public sealed class InvalidCountryNameException : CountryException
     {
         public override ErrorCodes ErrorCode =>  ErrorCodes.InvalidCountryName;
         public string CountryName { get; }
-        public InvalidCountryNameException(string countryname) : base($"Invalid Country Name{countryname}")
+        public InvalidCountryNameException(string countryName) : base($"Invalid Country Name{countryName}")
         {
-            CountryName = countryname;
+            CountryName = countryName;
         }
     }
 }

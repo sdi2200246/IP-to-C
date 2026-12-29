@@ -2,7 +2,7 @@
 
 namespace ExpressYourself.Domain.Exceptions.CountryExceptions
 {
-    public sealed class InvalidThreeLetterCodeException : CountryCodesExceptions
+    public sealed class InvalidThreeLetterCodeException : CountryException
     {
         public override ErrorCodes ErrorCode => ErrorCodes.InvalidThreeLetterCode;
 

@@ -2,14 +2,14 @@
 
 namespace ExpressYourself.Domain.Exceptions.CountryExceptions
 {
-    public sealed class InvalidTwoLetterCodeException : CountryCodesExceptions
+    public sealed class InvalidTwoLetterCodeException : CountryException
     {
         public override ErrorCodes ErrorCode => ErrorCodes.InvalidTwoLetterCode;
 
         public string TwoLetterCode { get; }
-        public InvalidTwoLetterCodeException(string twolettercode) : base($"Invalid Two Letter code.")
+        public InvalidTwoLetterCodeException(string twoLetterCode) : base($"Invalid Two Letter code.")
         {
-            TwoLetterCode = twolettercode;
+            TwoLetterCode = twoLetterCode;
         }
 
     }

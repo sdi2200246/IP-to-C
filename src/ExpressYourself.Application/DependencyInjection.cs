@@ -1,4 +1,5 @@
-﻿using ExpressYourself.Application.Behaviors;
+﻿using ExpressYourself.Application.Abstractions;
+using ExpressYourself.Application.Behaviors;
 using ExpressYourself.Application.Caching;
 using ExpressYourself.Application.Services;
 using FluentValidation;
