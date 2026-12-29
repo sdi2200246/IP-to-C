@@ -13,8 +13,8 @@ public sealed class IpAddressCache : IIpCache
     public IpRecordDto? Get(string ip)
         => _cache.TryGet<IpRecordDto>(Prefix + ip, out var record) ? record : null;
 
-    public void Set(IpRecordDto record, TimeSpan? ttl = null)
-        => _cache.Set(Prefix + record.Address, record, ttl);
+    public void Set(IpRecordDto record)
+        => _cache.Set(Prefix + record.Address, record);
 
     public void Evict(string ip) => _cache.Remove(Prefix + ip);
 }

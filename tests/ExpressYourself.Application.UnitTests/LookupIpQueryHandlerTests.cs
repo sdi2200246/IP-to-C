@@ -1,5 +1,4 @@
 ﻿using ExpressYourself.Application.Abstractions;
-using ExpressYourself.Application.Caching;
 using ExpressYourself.Application.Dtos;
 using ExpressYourself.Application.Queries;
 using ExpressYourself.Domain.Entities;
@@ -16,13 +15,9 @@ public class LookupIpQueryHandlerTests
     private readonly Mock<ICountryFinder> _countryFinder = new();
     private readonly Mock<ICountryAddStore> _countryAddStore = new();
 
-    private readonly Mock<IIpCache> _ipCache = new();
-    private readonly CacheOptions _options = new();
-
     private LookupIpQueryHandler Sut() =>
         new(_source.Object, _persistence.Object, _reader.Object,
-            _countryFinder.Object, _countryAddStore.Object,
-            _ipCache.Object, _options);
+            _countryFinder.Object, _countryAddStore.Object);
 
     [Fact]
     public async Task DbHit_ReturnsFromDb_SkipsIp2cAndPersist()
@@ -41,7 +36,7 @@ public class LookupIpQueryHandlerTests
     }
 
     [Fact]
-    public async Task NullCode_ReturnsEarly_NoPersist()
+    public async Task NullCode_PersistsIpWithoutCountry()
     {
         _reader.Setup(r => r.FindAsync("192.168.0.1", It.IsAny<CancellationToken>()))
                .ReturnsAsync((IpRecordDto?)null);
@@ -52,8 +47,9 @@ public class LookupIpQueryHandlerTests
         var result = await Sut().Handle(new LookupIpQuery("192.168.0.1"), CancellationToken.None);
 
         Assert.Same(uknownIP, result);
-        _ipCache.Verify(c => c.Set(new IpRecordDto("192.168.0.1", null), _options.NegativeTtl), Times.Once);
-        _persistence.Verify(p => p.Persist(It.IsAny<Ip>(), It.IsAny<CancellationToken>()), Times.Never);
+        _persistence.Verify(p => p.Persist(
+            It.Is<Ip>(i => i.Address == "192.168.0.1" && i.CountryTwoLetterCode == null),
+            It.IsAny<CancellationToken>()), Times.Once);
         _countryAddStore.Verify(c => c.AddAsync(It.IsAny<Country>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

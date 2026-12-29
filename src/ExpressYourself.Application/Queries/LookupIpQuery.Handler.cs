@@ -1,5 +1,4 @@
 ﻿using ExpressYourself.Application.Abstractions;
-using ExpressYourself.Application.Caching;
 using ExpressYourself.Application.Dtos;
 using MediatR;
 using ExpressYourself.Domain.Entities;
@@ -15,25 +14,19 @@ public sealed class LookupIpQueryHandler : IRequestHandler<LookupIpQuery, IpInfo
     private readonly IIpAdressPersistence _persistence;
     private readonly ICountryFinder _countryFinder;
     private readonly ICountryAddStore _countryAddStore;
-    private readonly IIpCache _ipCache;
-    private readonly CacheOptions _cacheOptions;
 
     public LookupIpQueryHandler(
         IIpSource ip2cClient,
         IIpAdressPersistence persistence,
         IIpAddressReader ipReader,
         ICountryFinder countryFinder,
-        ICountryAddStore countryAddStore,
-        IIpCache ipCache,
-        CacheOptions cacheOptions)
+        ICountryAddStore countryAddStore)
     {
         _ip2cClient = ip2cClient;
         _persistence = persistence;
         _ipReader = ipReader;
         _countryFinder = countryFinder;
         _countryAddStore = countryAddStore;
-        _ipCache = ipCache;
-        _cacheOptions = cacheOptions;
     }
 
     public async Task<IpInfoDto> Handle(LookupIpQuery query, CancellationToken ct)
@@ -53,8 +46,8 @@ public sealed class LookupIpQueryHandler : IRequestHandler<LookupIpQuery, IpInfo
 
         if (resolved_ip.TwoLetterCode is null)
         {
-            // Unknown IPs are not persisted, so only the cache can remember them.
-            _ipCache.Set(new IpRecordDto(ip_querry, null), _cacheOptions.NegativeTtl);
+            // Saved without a country; the refresh job fills it in once ip2c knows it.
+            await _persistence.Persist(Ip.CreateNewIp(ip_querry, null), ct);
             return resolved_ip;
         }
 

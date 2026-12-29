@@ -34,14 +34,14 @@ public class CachedIpDecoratorsTests
         _reader.Setup(r => r.FindAsync("8.8.8.8", It.IsAny<CancellationToken>())).ReturnsAsync(Record);
 
         Assert.Same(Record, await Find());
-        _cache.Verify(c => c.Set(Record, null), Times.Once);
+        _cache.Verify(c => c.Set(Record), Times.Once);
     }
 
     [Fact]
     public async Task Read_CacheMiss_DbMiss_CachesNothing()
     {
         Assert.Null(await Find());
-        _cache.Verify(c => c.Set(It.IsAny<IpRecordDto>(), It.IsAny<TimeSpan?>()), Times.Never);
+        _cache.Verify(c => c.Set(It.IsAny<IpRecordDto>()), Times.Never);
     }
 
     [Fact]
@@ -52,6 +52,6 @@ public class CachedIpDecoratorsTests
         await new CachedIpPersistence(_persistence.Object, _cache.Object).Persist(ip, CancellationToken.None);
 
         _persistence.Verify(p => p.Persist(ip, It.IsAny<CancellationToken>()), Times.Once);
-        _cache.Verify(c => c.Set(Record, null), Times.Once);
+        _cache.Verify(c => c.Set(Record), Times.Once);
     }
 }

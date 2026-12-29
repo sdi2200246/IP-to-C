@@ -94,6 +94,21 @@ public class IpBatchRefresherOrchestrationTests
     }
 
     [Fact]
+    public async Task ProcessBatchAsync__StoredWithoutCountryNowKnown__UpdatesIp()
+    {
+        var expectedAddress = "1.2.3.4";
+        GivenDbCountries("US");
+        GivenGatewayReturns(expectedAddress, "US");
+        var ip = Ip.CreateNewIp(expectedAddress, null);
+
+        var updated = await _refresher.ProcessBatchAsync(new List<Ip> { ip }, CancellationToken.None);
+
+        Assert.Equal(1, updated);
+        Assert.Equal("US", ip.CountryTwoLetterCode?.ToString());
+        VerifyIpsUpdated(Times.Once());
+    }
+
+    [Fact]
     public async Task ProcessBatchAsync__GatewayReturnsNullCode__SkipsIpEntirely()
     {
         var expectedAddress = "1.2.3.4";

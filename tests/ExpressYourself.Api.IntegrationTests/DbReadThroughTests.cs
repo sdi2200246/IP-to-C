@@ -18,6 +18,21 @@ public class DbReadThroughTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task UnknownIp_AfterCacheEvicted_IsServedFromDb_NotIp2c()
+    {
+        const string ip = "10.0.0.1";
+        var start = _factory.Ip2c.Calls;
+
+        var first = await _client.GetAsync($"/api/ips/{ip}");
+        _factory.Services.GetRequiredService<IIpCache>().Evict(ip);
+        var second = await _client.GetAsync($"/api/ips/{ip}");
+
+        Assert.Equal(HttpStatusCode.NotFound, first.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
+        Assert.Equal(start + 1, _factory.Ip2c.Calls);
+    }
+
+    [Fact]
     public async Task SecondCall_AfterCacheEvicted_IsServedFromDb_NotIp2c()
     {
         const string ip = "8.8.8.8";
